@@ -1,0 +1,52 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments & caches
+.venv/
+.cache/
+
+# Cloned runtime, models, uploaded inputs, generated outputs & UI user state
+# (includes ComfyUI/input/, ComfyUI/output/, ComfyUI/temp/, ComfyUI/user/)
+ComfyUI/
+logs/
+hf_info/
+
+# Private prompts, personal inputs/outputs & secrets placed anywhere in repo
+prompts/
+input/
+output/
+private/
+*.prompt
+*.log
+.env
+.env.*
+*token*
+
+# Images, videos & large model weights
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.bmp
+*.gif
+*.tiff
+*.mp4
+*.mov
+*.safetensors
+*.gguf
+*.bin
+*.pt
+*.pth
+*.ckpt
+*.onnx
+
+# Custom/modified workflow JSONs (may contain private prompts);
+# only track the clean upstream examples and GGUF-Q4_K_M templates
+workflows/*.json
+!workflows/Qwen-Image-2.1-Uncensored-Omni-*-GGUF-Q4_K_M.json
+!workflows/Qwen-Image-2.1-Uncensored-Omni-*-example.json

@@ -1,0 +1,13 @@
+[project]
+name = "qwen-image"
+version = "0.1.0"
+description = "Local ComfyUI + GGUF deployment for Qwen-Image-2.1-Uncensored-Omni-Quantized on 8GB VRAM GPUs"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "huggingface-hub[hf_xet]>=0.30.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.13,<0.14.0"]
+build-backend = "uv_build"
