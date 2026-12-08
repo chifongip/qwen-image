@@ -64,7 +64,11 @@ autoMemoryReclaim=dropcache
 
 ### 2. 指令列端到端快速測試
 ```bash
+# 單圖 8 步 Turbo 文生圖測試
 .venv/bin/python scripts/test_generate.py --launch
+
+# 雙圖動作遷移測試（圖 A 為人物、圖 B 為動作參考圖，皆位於 ComfyUI/input/）
+.venv/bin/python scripts/test_generate.py --launch --mode pose --image1 woman.png --image2 pose_ref.png
 ```
 這會暫時啟動本地 ComfyUI、執行一張 `1024×1024` 的 8 步 Turbo 文生圖並於完成後自動關閉伺服器，輸出圖片存放在 `ComfyUI/output/`。
 
@@ -92,8 +96,13 @@ autoMemoryReclaim=dropcache
 | :--- | :--- | :--- | :--- |
 | `Qwen-Image-2.1-Uncensored-Omni-Turbo-8step-t2i-GGUF-Q4_K_M.json` | 文生圖 (T2I) | 8 / 1.0 | 最快，適合日常文生圖 |
 | `Qwen-Image-2.1-Uncensored-Omni-Turbo-8step-i2i-GGUF-Q4_K_M.json` | 圖生圖編輯 (I2I) | 8 / 1.0 | 速度快，人物身份保留佳，但部分皮膚可能偏銳 |
+| `Qwen-Image-2.1-Uncensored-Omni-Turbo-8step-2img-pose-GGUF-Q4_K_M.json` | 雙圖動作遷移 (2-img Pose) | 8 / 1.0 | 圖 A 人物（`<image1>`）＋圖 B 動作（`<image2>`） |
 | `Qwen-Image-2.1-Uncensored-Omni-35step-t2i-GGUF-Q4_K_M.json` | 文生圖 (T2I) | 35 / 5.0 | 無 Turbo LoRA 過銳感，支援負向提示詞 |
 | `Qwen-Image-2.1-Uncensored-Omni-35step-i2i-GGUF-Q4_K_M.json` | 圖生圖編輯 (I2I) | 35 / 5.0 | 皮膚與光影過渡最自然，適合追求寫實度 |
+
+### 雙圖動作遷移使用要點（實測驗證）
+* **圖 A / 圖 B 接線**：節點 `[1]` 載入人物圖（`<image1>`），節點 `[17]` 載入動作圖（`<image2>`）；輸出畫布比例預設跟隨圖 A，若想跟隨圖 B 的構圖比例，可將 `[6] GetImageSize` 改連至 `[17]`。
+* **Prompt 關鍵寫法**：必須使用明確的「改變指令」句型（如 `Change the pose of the person in <image1> to match the exact body pose, arm positions and leg posture of the person in <image2>.`），若只寫 `Show the same person...`，Turbo LoRA 容易直接鎖死保留 `<image1>` 的原姿勢。若遇坐姿改站姿等大動作切換，可再補充一兩句動作文字描述輔助效果更穩。
 
 ### 讓 I2I 更真實的實用調整技巧
 1. **優先用 `35step-i2i` 消除塑膠/過銳感**：官方基準指出 8-step Turbo LoRA 在部分人像皮膚容易過度銳化並產生細碎斑點；改跑 `35step-i2i` 可明顯改善質感。
