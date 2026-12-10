@@ -14,6 +14,7 @@ DIT_FILES = {
     "Q4_K_M": "qwen-image-2.1-step90000-Q4_K_M.gguf",
     "Q5_K_M": "qwen-image-2.1-step90000-Q5_K_M.gguf",
     "Q6_K": "qwen-image-2.1-step90000-Q6_K.gguf",
+    "Q8_0": "qwen-image-2.1-step90000-Q8_0.gguf",
 }
 
 
@@ -57,9 +58,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Download minimal required models for Qwen-Image-2.1")
     parser.add_argument(
         "--dit",
-        choices=sorted(DIT_FILES.keys()),
+        choices=["Q4_K_M", "Q5_K_M", "Q6_K", "Q8_0"],
         default="Q4_K_M",
-        help="GGUF quantization level for the DiT model (default: Q4_K_M for 8GB VRAM)",
+        help="GGUF quantization level for the DiT model (default: Q4_K_M for 8GB VRAM; Q8_0 recommended for 16GB+ VRAM)",
     )
     args = parser.parse_args()
 

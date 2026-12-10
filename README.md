@@ -49,7 +49,7 @@ autoMemoryReclaim=dropcache
    4. 將 4 份 GGUF 適配版工作流安裝至 `ComfyUI/user/default/workflows/`
    5. 僅下載必要的 4 個模型檔案與 I2I 測試圖片（預設 `--dit Q4_K_M`）
 
-   > 進階選項：`./setup.sh --dit Q5_K_M`（下載 `Q5_K_M` 替代 `Q4_K_M`）、`./setup.sh --skip-models`（跳過模型下載）。
+   > 進階選項：`./setup.sh --dit Q5_K_M`、`./setup.sh --dit Q6_K` 或 `./setup.sh --dit Q8_0`（16GB+ VRAM 建議用 `Q8_0`，與 BF16 同屬最高保真等級，且安裝腳本會自動產生對應的 `*-GGUF-<quant>.json` 工作流）、`./setup.sh --skip-models`（跳過模型下載）。
 
 ---
 
@@ -80,7 +80,7 @@ autoMemoryReclaim=dropcache
 
 | 組件 | 檔名 | 大小 | 存放路徑 |
 | :--- | :--- | ---: | :--- |
-| **DiT 主模型 (GGUF)** | `qwen-image-2.1-step90000-Q4_K_M.gguf` | 4.2 GiB | `ComfyUI/models/diffusion_models/` |
+| **DiT 主模型 (GGUF)** | `qwen-image-2.1-step90000-Q4_K_M.gguf`（16GB+ 可升級 `Q8_0`，7.2 GiB） | 4.2 GiB | `ComfyUI/models/diffusion_models/` |
 | **Text / Vision Encoder** | `qwen3vl_8b_w4a8.safetensors` | 5.9 GiB | `ComfyUI/models/text_encoders/` |
 | **VAE** | `qwen_image_2.1_vae_bf16.safetensors` | 645 MiB | `ComfyUI/models/vae/` |
 | **8-step Turbo LoRA** | `chatrlabs-omni-turbo-8step-fp32.safetensors` | 641 MiB | `ComfyUI/models/loras/` |

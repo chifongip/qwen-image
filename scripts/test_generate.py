@@ -10,6 +10,21 @@ import uuid
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+DIFFUSION_MODELS_DIR = BASE_DIR / "ComfyUI" / "models" / "diffusion_models"
+PREFERRED_GGUF_MODELS = (
+    "qwen-image-2.1-step90000-Q8_0.gguf",
+    "qwen-image-2.1-step90000-Q6_K.gguf",
+    "qwen-image-2.1-step90000-Q5_K_M.gguf",
+    "qwen-image-2.1-step90000-Q4_K_M.gguf",
+)
+
+
+def detect_default_unet() -> str:
+    """Return the highest-precision installed GGUF DiT model, or Q4_K_M as fallback."""
+    for name in PREFERRED_GGUF_MODELS:
+        if (DIFFUSION_MODELS_DIR / name).is_file():
+            return name
+    return PREFERRED_GGUF_MODELS[-1]
 
 DEFAULT_T2I_PROMPT = (
     "A blue ceramic mug on a warm oak wooden table beside a sunlit window, "
@@ -289,7 +304,11 @@ def main() -> None:
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--steps", type=int, default=8)
     parser.add_argument("--cfg", type=float, default=1.0)
-    parser.add_argument("--unet", default="qwen-image-2.1-step90000-Q4_K_M.gguf")
+    parser.add_argument(
+        "--unet",
+        default=None,
+        help="GGUF DiT model filename in ComfyUI/models/diffusion_models/ (default: auto-select highest installed)",
+    )
     parser.add_argument("--prefix", default=None)
     parser.add_argument(
         "--launch",
@@ -310,6 +329,9 @@ def main() -> None:
             stderr=subprocess.STDOUT,
         )
 
+    unet_name = args.unet or detect_default_unet()
+    print(f"Using DiT model: {unet_name}")
+
     try:
         wait_for_server(args.url)
         if args.mode == "pose":
@@ -320,7 +342,7 @@ def main() -> None:
                 seed=args.seed,
                 steps=args.steps,
                 cfg=args.cfg,
-                unet_name=args.unet,
+                unet_name=unet_name,
                 prefix=args.prefix or "qwen21_2img_pose",
             )
         else:
@@ -331,7 +353,7 @@ def main() -> None:
                 seed=args.seed,
                 steps=args.steps,
                 cfg=args.cfg,
-                unet_name=args.unet,
+                unet_name=unet_name,
                 prefix=args.prefix or "qwen_21_turbo_test",
             )
         submit_and_wait(args.url, graph)

@@ -20,7 +20,7 @@ while [[ $# -gt 0 ]]; do
       shift
       ;;
     -h|--help)
-      echo "Usage: ./setup.sh [--dit Q4_K_M|Q5_K_M|Q6_K] [--skip-models]"
+      echo "Usage: ./setup.sh [--dit Q4_K_M|Q5_K_M|Q6_K|Q8_0] [--skip-models]"
       exit 0
       ;;
     *)
@@ -81,15 +81,27 @@ else:
     print("[patch] ComfyUI-GGUF already supports 'qwen_image21'.")
 PY
 
-echo "[4/5] Installing GGUF-adapted workflows into ComfyUI..."
+echo "[4/5] Installing GGUF-adapted workflows (--dit ${DIT_QUANT}) into ComfyUI..."
 UI_WORKFLOWS="${COMFY_DIR}/user/default/workflows"
 mkdir -p "${UI_WORKFLOWS}"
-for wf in "${BASE_DIR}"/workflows/*-GGUF-Q4_K_M.json; do
-  wf_name="$(basename "${wf}")"
-  if [[ ! -f "${UI_WORKFLOWS}/${wf_name}" ]]; then
-    cp "${wf}" "${UI_WORKFLOWS}/${wf_name}"
-  fi
-done
+"${BASE_DIR}/.venv/bin/python" - <<PY
+from pathlib import Path
+
+src_dir = Path("${BASE_DIR}") / "workflows"
+dst_dir = Path("${UI_WORKFLOWS}")
+quant = "${DIT_QUANT}"
+
+for wf in sorted(src_dir.glob("*-GGUF-Q4_K_M.json")):
+    target_name = wf.name.replace("-GGUF-Q4_K_M.json", f"-GGUF-{quant}.json")
+    dst_path = dst_dir / target_name
+    if dst_path.exists():
+        continue
+    text = wf.read_text(encoding="utf-8")
+    if quant != "Q4_K_M":
+        text = text.replace("Q4_K_M", quant)
+    dst_path.write_text(text, encoding="utf-8")
+    print(f"[workflow] Installed {dst_path.name}")
+PY
 
 if [[ "${SKIP_MODELS}" == "false" ]]; then
   echo "[5/5] Downloading minimal required models (--dit ${DIT_QUANT})..."
